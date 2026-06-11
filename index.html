@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Радиациялық және ядролық қауіпсіздік — тест</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --ink:#1c2733; --muted:#64748b;
+    --line:#e3e9f0; --brand:#2563eb; --brand-d:#1d4ed8;
+    --ok:#16a34a; --ok-bg:#e7f8ee; --bad:#dc2626; --bad-bg:#fdeaea;
+    --warn:#d97706; --chip:#eef2f7; --shadow:0 8px 30px rgba(20,40,80,.08);
+    --radius:16px;
+  }
+  html[data-theme="dark"]{
+    --bg:#0e141b; --card:#161f2a; --ink:#e6edf5; --muted:#93a4b8;
+    --line:#243240; --brand:#3b82f6; --brand-d:#2563eb;
+    --ok:#22c55e; --ok-bg:#10261a; --bad:#ef4444; --bad-bg:#2a1416;
+    --warn:#f59e0b; --chip:#1f2b38; --shadow:0 8px 30px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+    line-height:1.55;transition:background .25s,color .25s}
+  .wrap{max-width:920px;margin:0 auto;padding:18px 16px 80px}
+  header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:14px 0 6px}
+  .logo{font-size:26px}
+  .title{font-weight:800;font-size:20px;letter-spacing:.2px}
+  .sub{color:var(--muted);font-size:13px}
+  .spacer{flex:1}
+  .tools{display:flex;gap:8px;align-items:center}
+  .iconbtn,.langbtn{cursor:pointer;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);border-radius:10px;
+    padding:7px 11px;font-size:14px;font-weight:600;transition:.15s}
+  .iconbtn:hover,.langbtn:hover{border-color:var(--brand)}
+  .langbtn.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .card{background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin:16px 0}
+  h2{margin:.1em 0 .5em;font-size:19px}
+  h3{margin:1.1em 0 .5em;font-size:16px;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+  p.lead{color:var(--muted);margin:.2em 0 1.2em}
+  .btn{cursor:pointer;border:none;border-radius:12px;padding:13px 20px;
+    font-size:15px;font-weight:700;background:var(--brand);color:#fff;
+    transition:.15s;display:inline-flex;align-items:center;gap:8px}
+  .btn:hover{background:var(--brand-d)}
+  .btn.sec{background:var(--chip);color:var(--ink)}
+  .btn.sec:hover{background:var(--line)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .grid{display:grid;gap:14px}
+  .modes{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+  .mode{border:2px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;
+    transition:.15s;background:var(--card)}
+  .mode:hover{border-color:var(--brand)}
+  .mode.active{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,var(--card))}
+  .mode .mt{font-weight:800;font-size:16px;margin-bottom:4px}
+  .mode .md{color:var(--muted);font-size:13px}
+  label.field{display:block;margin:14px 0 6px;font-weight:600;font-size:14px}
+  select,input[type=number]{width:100%;padding:11px;border:1px solid var(--line);
+    border-radius:10px;background:var(--card);color:var(--ink);font-size:15px}
+  .switch{display:flex;align-items:center;gap:10px;margin:10px 0;cursor:pointer;font-size:14px}
+  .switch input{width:18px;height:18px;accent-color:var(--brand)}
+  .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+  .stat{background:var(--chip);border-radius:12px;padding:14px;text-align:center}
+  .stat .v{font-size:26px;font-weight:800}
+  .stat .l{font-size:12px;color:var(--muted);margin-top:2px}
+  /* quiz */
+  .progress{height:8px;background:var(--chip);border-radius:99px;overflow:hidden;margin:4px 0 16px}
+  .progress > i{display:block;height:100%;background:var(--brand);width:0;transition:width .3s}
+  .qmeta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);
+    font-size:13px;margin-bottom:6px;flex-wrap:wrap;gap:6px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{background:var(--chip);border-radius:99px;padding:3px 10px;font-size:12px;color:var(--muted)}
+  .qtext{font-size:19px;font-weight:700;margin:8px 0 18px}
+  .opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;
+    border:2px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:13px;padding:14px 16px;margin:9px 0;cursor:pointer;
+    font-size:15px;transition:.12s;font-family:inherit}
+  .opt:hover:not([disabled]){border-color:var(--brand);transform:translateY(-1px)}
+  .opt .key{flex:none;width:26px;height:26px;border-radius:7px;background:var(--chip);
+    display:grid;place-items:center;font-weight:800;font-size:14px}
+  .opt.correct{border-color:var(--ok);background:var(--ok-bg)}
+  .opt.correct .key{background:var(--ok);color:#fff}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .opt.wrong .key{background:var(--bad);color:#fff}
+  .opt[disabled]{cursor:default}
+  .feedback{margin-top:14px;padding:13px 16px;border-radius:12px;font-size:14px;display:none}
+  .feedback.show{display:block}
+  .feedback.ok{background:var(--ok-bg);border:1px solid var(--ok)}
+  .feedback.no{background:var(--bad-bg);border:1px solid var(--bad)}
+  .feedback b{display:block;margin-bottom:4px}
+  /* review */
+  .rev{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+  .rev .rq{font-weight:700;margin-bottom:8px}
+  .rev .ra{font-size:14px;margin:3px 0;padding-left:24px;position:relative}
+  .rev .ra::before{position:absolute;left:0;top:0}
+  .rev .ra.you{color:var(--bad)}
+  .rev .ra.you.right{color:var(--ok)}
+  .rev .ra.cor{color:var(--ok)}
+  .tag-line{font-size:12px;color:var(--muted);margin-top:6px}
+  .badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px}
+  .badge.ok{background:var(--ok-bg);color:var(--ok)}
+  .badge.no{background:var(--bad-bg);color:var(--bad)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+  .chartbox{position:relative;height:300px;margin-top:8px}
+  .chartbox.sm{height:240px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:680px){.two{grid-template-columns:1fr}}
+  .weak{display:flex;justify-content:space-between;align-items:center;
+    padding:10px 0;border-bottom:1px solid var(--line);gap:10px}
+  .weak .bar{flex:1;height:8px;background:var(--chip);border-radius:99px;overflow:hidden;margin:0 10px}
+  .weak .bar > i{display:block;height:100%}
+  .hidden{display:none}
+  .filterbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .fb{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:99px;
+    padding:5px 12px;font-size:13px;color:var(--muted)}
+  .fb.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .empty{color:var(--muted);text-align:center;padding:24px}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:30px}
+  a{color:var(--brand)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">☢️</div>
+    <div>
+      <div class="title" data-i="appTitle"></div>
+      <div class="sub" data-i="appSub"></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="tools">
+      <button class="langbtn" id="lang-kk">ҚАЗ</button>
+      <button class="langbtn" id="lang-ru">РУС</button>
+      <button class="iconbtn" id="theme">🌙</button>
+    </div>
+  </header>
+
+  <!-- ============ HOME ============ -->
+  <section id="home">
+    <div class="card">
+      <h2 data-i="homeH"></h2>
+      <p class="lead" data-i="homeLead"></p>
+      <div id="quickStats" class="stats-row"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i="chooseMode"></h2>
+      <div class="grid modes" id="modes"></div>
+
+      <div id="tagPick" class="hidden">
+        <label class="field" data-i="pickTag"></label>
+        <select id="tagSelect"></select>
+      </div>
+
+      <label class="field" data-i="countLbl"></label>
+      <input type="number" id="count" min="1" max="179" value="20">
+
+      <label class="switch"><input type="checkbox" id="optShuffle" checked>
+        <span data-i="shuffleOpt"></span></label>
+      <label class="switch"><input type="checkbox" id="optInstant" checked>
+        <span data-i="instantOpt"></span></label>
+
+      <div class="btnrow">
+        <button class="btn" id="startBtn">▶ <span data-i="start"></span></button>
+        <button class="btn sec" id="toStats"><span data-i="viewStats"></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section id="quiz" class="hidden">
+    <div class="card">
+      <div class="progress"><i id="pbar"></i></div>
+      <div class="qmeta">
+        <span id="qcount"></span>
+        <span class="chips" id="qtags"></span>
+      </div>
+      <div class="qtext" id="qtext"></div>
+      <div id="opts"></div>
+      <div class="feedback" id="fb"></div>
+      <div class="btnrow">
+        <button class="btn sec" id="quitBtn"><span data-i="quit"></span></button>
+        <div class="spacer"></div>
+        <button class="btn" id="nextBtn" disabled><span data-i="next"></span> →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="results" class="hidden">
+    <div class="card">
+      <h2 data-i="resH"></h2>
+      <div class="stats-row" id="resStats"></div>
+    </div>
+    <div class="card">
+      <div class="two">
+        <div><h3 data-i="resPie"></h3><div class="chartbox sm"><canvas id="cPie"></canvas></div></div>
+        <div><h3 data-i="resTrend"></h3><div class="chartbox sm"><canvas id="cTrend"></canvas></div></div>
+      </div>
+      <h3 data-i="resByTag"></h3>
+      <div class="chartbox"><canvas id="cTag"></canvas></div>
+    </div>
+    <div class="card">
+      <h3 data-i="weakH"></h3>
+      <div id="weakList"></div>
+    </div>
+    <div class="card">
+      <h3 data-i="reviewH"></h3>
+      <div class="filterbar" id="revFilter"></div>
+      <div id="reviewList"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn" id="againBtn">↺ <span data-i="again"></span></button>
+      <button class="btn sec" id="retryWeak"><span data-i="retryWeak"></span></button>
+      <button class="btn sec" id="resHome"><span data-i="home"></span></button>
+    </div>
+  </section>
+
+  <!-- ============ STATISTICS ============ -->
+  <section id="stats" class="hidden">
+    <div class="card">
+      <h2 data-i="statH"></h2>
+      <p class="lead" data-i="statLead"></p>
+      <div class="stats-row" id="statTop"></div>
+    </div>
+    <div class="card">
+      <h3 data-i="statTrend"></h3>
+      <div class="chartbox"><canvas id="sTrend"></canvas></div>
+    </div>
+    <div class="card">
+      <h3 data-i="statMastery"></h3>
+      <div class="chartbox"><canvas id="sTag"></canvas></div>
+      <h3 data-i="weakH"></h3>
+      <div id="statWeak"></div>
+    </div>
+    <div class="card">
+      <h3 data-i="statHist"></h3>
+      <div id="histTable"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn sec" id="statHome"><span data-i="home"></span></button>
+      <button class="btn sec" id="exportBtn"><span data-i="export"></span></button>
+      <button class="btn sec" id="resetBtn" style="color:var(--bad)"><span data-i="reset"></span></button>
+    </div>
+  </section>
+
+  <footer>
+    <span data-i="footer"></span> ·
+    <a href="https://github.com/Rufamanking/the-tests" target="_blank">the-tests</a>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
